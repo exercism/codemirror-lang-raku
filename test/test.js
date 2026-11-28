@@ -581,8 +581,12 @@ describe("incremental parsing after a regex literal", () => {
   }
 })
 
+// EditorState.create parses for a short time only, so under load the
+// tree can be cut short. Finish the parse, then take the state that has it.
 function stateFor(doc) {
-  return EditorState.create({doc, extensions: raku()})
+  let state = EditorState.create({doc, extensions: raku()})
+  ensureSyntaxTree(state, doc.length, 5000)
+  return state.update({}).state
 }
 
 // The indentation computed for each line of `code`. The default indent
@@ -943,14 +947,56 @@ describe("bracket matching", () => {
 describe("completion", () => {
   // The labels offered at the `|` in `code`, or null when there is no
   // completion there.
-  function complete(code, explicit = false) {
+  // Snippets share their labels with keywords, so `withSnippets`
+  // leaves them out where the labels must be unique.
+  function complete(code, explicit = false, withSnippets = true) {
+    let result = completionAt(code, explicit)
+    if (!result) return null
+    let labels = result.options.filter(option => withSnippets || !option.apply).map(option => option.label)
+    // A snippet repeats the label of its keyword.
+    if (withSnippets) labels = [...new Set(labels)]
+    return labels.filter(label => label.startsWith(result.typed))
+  }
+
+  function completionAt(code, explicit = false) {
     let pos = code.indexOf("|"), state = stateFor(code.slice(0, pos) + code.slice(pos + 1))
     let [source] = state.languageDataAt("autocomplete", pos)
     let result = source(new CompletionContext(state, pos, explicit))
-    if (!result) return null
-    let typed = state.sliceDoc(result.from, pos)
-    return result.options.map(option => option.label).filter(label => label.startsWith(typed))
+    return result && {...result, typed: state.sliceDoc(result.from, pos)}
   }
+
+  // The snippets offered at the `|` in `code`, as "label detail".
+  function snippetsAt(code, explicit = false) {
+    let result = completionAt(code, explicit)
+    if (!result) return []
+    return result.options.filter(option => option.apply && option.label.startsWith(result.typed))
+      .map(option => option.label + " " + option.detail)
+  }
+
+  it("offers snippets for the common constructs", () => {
+    assert.deepStrictEqual(snippetsAt("su|"), ["sub definition", "subset definition"])
+    assert.deepStrictEqual(snippetsAt("cla|"), ["class definition"])
+    assert.deepStrictEqual(snippetsAt("{ fo|"), ["for loop"])
+    assert.deepStrictEqual(snippetsAt("i|"), ["if block", "if / else block"])
+    assert.deepStrictEqual(snippetsAt("giv|"), ["given / when block"])
+    assert.ok(complete("cla|").includes("class"))
+  })
+
+  it("leaves snippets out after a dot, in variables and in text", () => {
+    assert.deepStrictEqual(snippetsAt("$x.fo|"), [])
+    assert.deepStrictEqual(snippetsAt("$fo|"), [])
+    assert.deepStrictEqual(snippetsAt('"fo|"'), [])
+    assert.deepStrictEqual(snippetsAt("# fo|"), [])
+  })
+
+  it("offers the names declared in scope", () => {
+    let code = "sub outer-sub($n) { my $inner = 1; }\nclass Robot { has $.name; method greet { } }\n"
+    assert.ok(complete(code + "out|").includes("outer-sub"))
+    assert.ok(complete(code + "Rob|").includes("Robot"))
+    assert.ok(complete(code + "$x.gre|").includes("greet"))
+    assert.ok(!(complete(code + "say $inn|") || []).includes("$inner"))
+    assert.ok(complete("sub f($n) { my $inner = 1; say $inn| }").includes("$inner"))
+  })
 
   it("completes keywords, types and routines", () => {
     assert.deepStrictEqual(complete("subm|"), ["submethod"])
@@ -1051,7 +1097,7 @@ sub other($elsewhere) { my $inner; state $kept }
 
   it("offers a name once when it is both declared and built in", () => {
     for (let code of ["sub say { }; class Int { }; |", "class A { method elems { } }; $x.|"]) {
-      let labels = complete(code, true)
+      let labels = complete(code, true, false)
       assert.deepStrictEqual(labels.filter((label, i) => labels.indexOf(label) != i), [], code)
     }
   })
@@ -1292,7 +1338,7 @@ sub other($elsewhere) { my $inner; state $kept }
 
   it("offers each name once", () => {
     for (let code of ["|", "$x.|", "$*|"]) {
-      let labels = complete(code, true)
+      let labels = complete(code, true, false)
       assert.deepStrictEqual(labels.filter((label, i) => labels.indexOf(label) != i), [])
     }
   })

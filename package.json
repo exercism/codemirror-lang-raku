@@ -1,5 +1,5 @@
 {
-  "name": "codemirror-lang-raku",
+  "name": "@exercism/codemirror-lang-raku",
   "version": "0.5.0",
   "description": "Raku (formerly Perl 6) language support for CodeMirror",
   "keywords": [
@@ -45,6 +45,7 @@
     "CHANGELOG.md"
   ],
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.3",
     "@codemirror/language": "^6.0.0",
     "@codemirror/state": "^6.0.0",
     "@lezer/common": "^1.0.0",
@@ -52,7 +53,6 @@
     "@lezer/lr": "^1.4.12"
   },
   "devDependencies": {
-    "@codemirror/autocomplete": "^6.20.3",
     "@codemirror/commands": "^6.11.1",
     "@lezer/generator": "^1.8.1",
     "@rollup/plugin-typescript": "^12.3.0",

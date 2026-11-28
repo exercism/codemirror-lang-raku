@@ -4,6 +4,7 @@ import {SyntaxNode, Tree} from "@lezer/common"
 import {EditorState} from "@codemirror/state"
 import {keywordTags} from "./keywords"
 import {localNames, declaresVariable, isPlaceholder} from "./local"
+import {snippets} from "./snippets"
 
 function completions(type: string, ...labels: string[]): Completion[] {
   return labels.join(" ").split(" ").map(label => ({label, type}))
@@ -147,7 +148,9 @@ export const rakuCompletionSource: CompletionSource = context => {
     return numeric && !context.explicit ? null : {from: pos, options: localMethods(), validFor: nameTail}
   }
 
-  let localGlobals = () => withLocal(local.names, globals)
+  // A snippet shares its label with its keyword, so it is added after
+  // the list has lost its repeated labels.
+  let localGlobals = () => withLocal(local.names, globals).concat(snippets)
   // A keyword's node is named after the keyword, as are those of `,` and `;`.
   let isKeyword = /^\w/.test(node.name) && node.name == state.sliceDoc(node.from, node.to)
   if (isKeyword || node.name == "Identifier" || node.name == "TypeName") {

@@ -1,0 +1,27 @@
+# Raindrops example solution
+
+unit module Raindrops;
+
+sub raindrop ( Int:D $_ --> Str(Cool) ) is export {
+  [~] gather {
+    take 'Pling' when * %% 3;
+    take 'Plang' when * %% 5;
+    take 'Plong' when * %% 7;
+  } || $_;
+}
+
+==>
+
+Program(unit,PackageDeclaration(module,PackageName,";"),RoutineDeclaration(sub,RoutineName,Parens("(",TypeName,VariableName,Operator,TypeName,Parens("(",TypeName,")"),")"),is,Identifier,Block("{",Brackets("[",Operator,"]"),gather,Block("{",take,StringLiteral,when,Operator,Operator,Number,";",take,StringLiteral,when,Operator,Operator,Number,";",take,StringLiteral,when,Operator,Operator,Number,";","}"),Operator,VariableName,";","}")))
+
+# Leap example solution
+
+unit module Leap;
+
+sub is-leap-year ($year) is export {
+    $year %% 4 && $year !%% 100 || $year %% 400;
+}
+
+==>
+
+Program(unit,PackageDeclaration(module,PackageName,";"),RoutineDeclaration(sub,RoutineName,Parens("(",VariableName,")"),is,Identifier,Block("{",VariableName,Operator,Number,Operator,VariableName,Operator,Operator,Number,Operator,VariableName,Operator,Number,";","}")))
