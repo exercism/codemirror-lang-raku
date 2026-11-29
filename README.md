@@ -4,7 +4,7 @@
 [![Test](https://github.com/kan/codemirror-lang-raku/actions/workflows/test.yml/badge.svg)](https://github.com/kan/codemirror-lang-raku/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/npm/l/codemirror-lang-raku)](LICENSE)
 
-> **Exercism's fork.** This is Exercism's fork of
+> This is Exercism's fork of
 > [kan/codemirror-lang-raku](https://github.com/kan/codemirror-lang-raku) by
 > Kan Fushihara, used in the editor on [exercism.org](https://exercism.org).
 > Our changes are on the `exercism` branch, where the package is named
