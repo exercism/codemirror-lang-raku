@@ -212,8 +212,7 @@ describe("identifier characters", () => {
 // termToken cuts a run short before a term in it. Both have to agree
 // on what the characters are.
 describe("operator characters", () => {
-  it("are the same in the grammar and in the tokenizers", function() {
-    this.timeout(10000)
+  it("are the same in the grammar and in the tokenizers", () => {
     let mismatched = []
     // The end of the operator that starts after `$a`.
     let end = text => rakuLanguage.parser.parse(text).resolve(2, 1).to
@@ -328,8 +327,7 @@ describe("incremental parsing", () => {
                   "=begin pod\n", "=end pod\n", ":to/END/", "END\n", "token ", "\\", "x ", "%h", ".", "=>", "~~ ", "４２", "```"]
   let dir = path.join(caseDir, "fixtures")
   for (let file of fs.readdirSync(dir)) {
-    it(`matches a full parse after edits to ${file}`, function() {
-      this.timeout(20000)
+    it(`matches a full parse after edits to ${file}`, () => {
       // Repeated, so that the document is long enough for old nodes to be reused.
       let original = fs.readFileSync(path.join(dir, file), "utf8").replace(/^=finish[^]*/m, "").repeat(4)
       let doc = original, seed = 42
@@ -449,8 +447,7 @@ describe("incremental parsing", () => {
 
   // A `++` or `--` at the end of a reused node is prefix or postfix
   // by what comes before it, as when its token is shifted.
-  it("reads what follows a reused increment the same after an edit", function() {
-    this.timeout(20000)
+  it("reads what follows a reused increment the same after an edit", () => {
     let parser = rakuLanguage.parser
     for (let line of ["my \\x = 1; ++x; --x;\n", "$y++ + ++x; - --x; $y++ ++ x;\n", "if 1 { }\n++x; --$y / 2;\n"]) {
       let doc = line.repeat(400)
@@ -582,10 +579,11 @@ describe("incremental parsing after a regex literal", () => {
 })
 
 // EditorState.create parses for a short time only, so under load the
-// tree can be cut short. Finish the parse, then take the state that has it.
+// tree can be cut short. Finish the parse, however long it takes, then
+// take the state that has it.
 function stateFor(doc) {
   let state = EditorState.create({doc, extensions: raku()})
-  ensureSyntaxTree(state, doc.length, 5000)
+  ensureSyntaxTree(state, doc.length, 1e9)
   return state.update({}).state
 }
 
@@ -1144,7 +1142,7 @@ sub other($elsewhere) { my $inner; state $kept }
     let doc = "sub f($alpha, $beta) {\n" + body + "  say $\n}\n", pos = doc.lastIndexOf("$") + 1
     // A state only parses the start of a long document by itself.
     let parsed = state => {
-      ensureSyntaxTree(state, state.doc.length, 1e4)
+      ensureSyntaxTree(state, state.doc.length, 1e9)
       return state.update({}).state
     }
     let state = parsed(stateFor(doc)), source = state.languageDataAt("autocomplete", pos)[0]
@@ -1191,8 +1189,7 @@ sub other($elsewhere) { my $inner; state $kept }
 
   // The names of the parts of a document that an edit leaves alone are
   // kept, which must give what gathering them all over again gives.
-  it("offers what a fresh state offers after edits", function() {
-    this.timeout(20000)
+  it("offers what a fresh state offers after edits", () => {
     let snippets = ["my int $q; ", "my ", "\\", "{", "}", "(", ")", " ", "\n", ";", "$x", "sub g { }", "class C { has $.c; method m { } }",
                     "constant ", "%h", "Foo", "{ $^p }", "\"", "=begin pod\n", "my foo $t; ", "class foo { } "]
     let parsed = state => {
