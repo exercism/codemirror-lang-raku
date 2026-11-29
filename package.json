@@ -1,6 +1,6 @@
 {
   "name": "@exercism/codemirror-lang-raku",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Raku (formerly Perl 6) language support for CodeMirror",
   "keywords": [
     "codemirror",
