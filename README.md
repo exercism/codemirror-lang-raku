@@ -1,16 +1,41 @@
 # codemirror-lang-raku
 
+## Exercism's fork
+
+This is Exercism's fork of [kan/codemirror-lang-raku](https://github.com/kan/codemirror-lang-raku), by Kan Fushihara.
+Exercism uses it in the Raku editor on [exercism.org](https://exercism.org).
+It is published on npm as `@exercism/codemirror-lang-raku`.
+Our changes are on the `exercism` branch, and the `main` branch follows upstream.
+Below this section, the README is upstream's.
+
+The fork adds snippets for the common constructs (`sub`, `class`, `if`, `for`, `given` and others) to the completion.
+
+### Install
+
+```sh
+npm install @exercism/codemirror-lang-raku
+```
+
+### Building and testing
+
+Run `npm install`, then `npm test`, which builds the package and runs the tests in `test/`.
+
+### Releasing
+
+To release from the `exercism` branch, set the version in `package.json` and push a tag of the same version (`v1.0.0`, say).
+The tag starts `.github/workflows/publish.yml`.
+The workflow checks that the tag matches `package.json`, builds and tests the package, and publishes it to npm as `@exercism/codemirror-lang-raku`.
+
+### Contributing
+
+Contributions to this fork follow the Exercism [Code of Conduct](https://exercism.org/docs/using/legal/code-of-conduct).
+Please read about how to [contribute to Exercism](https://exercism.org/docs/building).
+
+---
+
 [![npm version](https://img.shields.io/npm/v/codemirror-lang-raku)](https://www.npmjs.com/package/codemirror-lang-raku)
 [![Test](https://github.com/kan/codemirror-lang-raku/actions/workflows/test.yml/badge.svg)](https://github.com/kan/codemirror-lang-raku/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/npm/l/codemirror-lang-raku)](LICENSE)
-
-> This is Exercism's fork of
-> [kan/codemirror-lang-raku](https://github.com/kan/codemirror-lang-raku) by
-> Kan Fushihara, used in the editor on [exercism.org](https://exercism.org).
-> Our changes are on the `exercism` branch, where the package is named
-> `@exercism/codemirror-lang-raku`. The branch adds snippets for the
-> common constructs (`sub`, `class`, `if`, `for`, `given` and others) to
-> the completion. Everything else follows upstream.
 
 [Raku](https://raku.org/) (formerly Perl 6) language support for the
 [CodeMirror 6](https://codemirror.net/) code editor: syntax highlighting,
@@ -334,11 +359,13 @@ that adds a feature also adds a sample of it to
 `test/fixtures/new-in-<next minor version>.raku` (`new-in-0.5.raku`, say),
 and is labelled `enhancement` to make the next release a minor one.
 
-To release from the `exercism` branch, set the version in `package.json`
-and push a tag of the same version (`v1.0.0`, say).
-The tag starts `.github/workflows/publish.yml`. It checks that the
-tag matches `package.json`, builds and tests the package, and publishes it to npm as
-`@exercism/codemirror-lang-raku`.
+Releases are made with [tagpr](https://github.com/Songmu/tagpr). It keeps
+a release pull request open that bumps the version and turns
+`## [Unreleased]` into the version's section. Merging it tags the merge
+commit, and a workflow then stages the version on npm with Trusted
+Publishing and creates the GitHub release from the section of
+`CHANGELOG.md`. The staged version is public once the maintainer approves
+it.
 
 ## License
 
