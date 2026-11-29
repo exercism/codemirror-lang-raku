@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0]
+
+This is Exercism's first release of the package, published as
+`@exercism/codemirror-lang-raku`. It adds snippets for common constructs, such
+as `sub`, `class`, `if`, `for` and `given`, to the completion.
+
 ## [0.5.0] - 2026-11-21
 
 ### Bug fixes
