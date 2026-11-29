@@ -336,8 +336,8 @@ and is labelled `enhancement` to make the next release a minor one.
 
 To release from the `exercism` branch, set the version in `package.json`
 and push a tag of the same version (`v1.0.0`, say).
-`.github/workflows/publish.yml` then checks the tag against
-`package.json`, builds and tests the package, and publishes it to npm as
+The tag starts `.github/workflows/publish.yml`. It checks that the
+tag matches `package.json`, builds and tests the package, and publishes it to npm as
 `@exercism/codemirror-lang-raku`.
 
 ## License
