@@ -29,8 +29,7 @@ updates:
       npm:
         patterns:
           - "*"
-  # Updates the actions of .github/workflows. The PRs also rewrite the entries of
-  # .github/workflows/actions.lock.
+  # Updates the actions of .github/workflows.
   #
   # cooldown: only take a version 3 days after it is published. A broken or hijacked release is
   # usually pulled within a few days. Security updates are not delayed by it.
@@ -40,11 +39,6 @@ updates:
       interval: weekly
     cooldown:
       default-days: 3
-    ignore:
-      # The commit of kan/tagpr-scripts that tagpr.yml and tagpr-label.yml call
-      # moves together with scripts/tagpr/, by git subtree pull, never on its own
-      # ("The tagpr workflow" of scripts/tagpr/README.md).
-      - dependency-name: "kan/tagpr-scripts*"
     groups:
       github-actions:
         patterns:

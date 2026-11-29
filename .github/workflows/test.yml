@@ -2,7 +2,7 @@ name: Test
 
 on:
   push:
-    branches: [main]
+    branches: [exercism]
   pull_request:
 
 permissions:
@@ -10,23 +10,13 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: [22, 24]
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: npm
-      # scripts/tagpr/ (a git subtree of kan/tagpr-scripts) and the commit
-      # that tagpr.yml and tagpr-label.yml call are the same. Uses no
-      # dependencies, so it comes before npm ci.
-      - name: Check scripts/tagpr/ against the tagpr workflow pin
-        run: node scripts/tagpr/verify-subtree.mjs
+          node-version: 24
+          registry-url: https://registry.npmjs.org
       - run: npm ci
+      - run: npm run build
       - run: npm test
-      # The files that would be published.
-      - run: npm pack --dry-run

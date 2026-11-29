@@ -1,39 +1,31 @@
-# Stages a version tag on npm, then registers its GitHub release. The jobs
-# are the shared workflow of kan/tagpr-scripts ("The npm publish workflow" of
-# scripts/tagpr/README.md). Keep the name of this file: the Trusted Publisher
-# on npm is registered with it.
-#
-# tagpr.yml starts this with workflow_dispatch on the tag it made for a merged
-# release pull request: a tag pushed with GITHUB_TOKEN does not start
-# "push: tags". "push: tags" is for a tag pushed again by hand.
-#
-# The version is staged with npm stage publish, and is public only once a
-# maintainer approves it (npm stage approve <stage ID>, with 2FA). The summary
-# of the run shows the stage ID. The steps are in AGENTS.md ("公開の手順").
 name: Publish
 
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:
 
-# One run per tag, never cancelled: stopped halfway, a version could be on
-# npm with no release.
-concurrency:
-  group: publish-${{ github.ref }}
-  cancel-in-progress: false
-
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   publish:
-    # The same commit as scripts/tagpr/ (test.yml checks it with verify-subtree.mjs)
-    uses: kan/tagpr-scripts/.github/workflows/publish-npm.yml@f95892b128286dd1f84eea57f1e08a17e1f26eb3
-    permissions:
-      contents: write  # checkout and the GitHub release
-      id-token: write  # npm Trusted Publishing
-    with:
-      check: npm test
-      # npm test has built dist/ (pretest), so pack that same build without
-      # running prepare again
-      pack-ignore-scripts: true
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check the tag matches the package version
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "The tag $GITHUB_REF_NAME does not match package.json ($expected)."
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

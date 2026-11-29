@@ -1,6 +1,6 @@
 {
   "name": "@exercism/codemirror-lang-raku",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "description": "Raku (formerly Perl 6) language support for CodeMirror",
   "keywords": [
     "codemirror",
@@ -14,14 +14,17 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kan/codemirror-lang-raku.git"
+    "url": "git+https://github.com/exercism/codemirror-lang-raku.git"
+  },
+  "homepage": "https://github.com/exercism/codemirror-lang-raku#readme",
+  "bugs": {
+    "url": "https://github.com/exercism/codemirror-lang-raku/issues"
   },
   "scripts": {
     "build": "rollup -c",
     "pretest": "npm run build",
     "test": "mocha test/test.js",
     "prepare": "npm run build",
-    "prepublishOnly": "node -e \"if (!process.env.GITHUB_ACTIONS) { console.error('Publish by merging the release pull request (AGENTS.md)'); process.exit(1) }\"",
     "dev": "vite demo",
     "build:demo": "vite build demo"
   },

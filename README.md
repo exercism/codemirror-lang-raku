@@ -33,14 +33,14 @@ shows the syntax tree next to the editor.
 ## Installation
 
 ```sh
-npm install codemirror-lang-raku
+npm install @exercism/codemirror-lang-raku
 ```
 
 ## Usage
 
 ```javascript
 import {EditorView, basicSetup} from "codemirror"
-import {raku} from "codemirror-lang-raku"
+import {raku} from "@exercism/codemirror-lang-raku"
 
 new EditorView({
   doc: 'say "Hello, Raku!";',
@@ -61,7 +61,7 @@ const rakuDescription = LanguageDescription.of({
   name: "Raku",
   alias: ["perl6"],
   extensions: ["raku", "rakumod", "rakutest", "rakudoc", "p6", "pl6", "pm6", "pod6"],
-  load: () => import("codemirror-lang-raku").then(m => m.raku())
+  load: () => import("@exercism/codemirror-lang-raku").then(m => m.raku())
 })
 ```
 
@@ -334,13 +334,11 @@ that adds a feature also adds a sample of it to
 `test/fixtures/new-in-<next minor version>.raku` (`new-in-0.5.raku`, say),
 and is labelled `enhancement` to make the next release a minor one.
 
-Releases are made with [tagpr](https://github.com/Songmu/tagpr). It keeps
-a release pull request open that bumps the version and turns
-`## [Unreleased]` into the version's section. Merging it tags the merge
-commit, and a workflow then stages the version on npm with Trusted
-Publishing and creates the GitHub release from the section of
-`CHANGELOG.md`. The staged version is public once the maintainer approves
-it.
+To release from the `exercism` branch, set the version in `package.json`
+and push a tag of the same version (`v1.0.0`, say).
+`.github/workflows/publish.yml` then checks the tag against
+`package.json`, builds and tests the package, and publishes it to npm as
+`@exercism/codemirror-lang-raku`.
 
 ## License
 
